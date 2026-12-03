@@ -121,7 +121,7 @@ export function AdminBalancesPage() {
         </Card>
       ) : usersQ.data?.length ? (
         <Card className="ring-1 ring-white/10">
-          <CardHeader className="flex-row items-center justify-between pb-0">
+          <CardHeader className="flex flex-row items-center justify-between pb-0">
             <CardTitle className="text-base">Users & balances</CardTitle>
             <Wallet className="h-5 w-5 text-gold" />
           </CardHeader>

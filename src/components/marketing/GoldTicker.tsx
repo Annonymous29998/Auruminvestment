@@ -17,15 +17,22 @@ function TickerCard({
   price: number
   changePct: number
 }) {
+  const positive = changePct >= 0
   return (
-    <div className="min-w-[220px] shrink-0 rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-      <div className="text-xs font-semibold uppercase tracking-wider text-white/55">{symbol}</div>
-      <div className="mt-2 flex items-end justify-between gap-3">
-        <div className="text-lg font-semibold text-white/90">{formatTickerPrice(symbol, price)}</div>
-        <div className={`text-sm font-semibold ${changePct >= 0 ? 'text-emerald-300' : 'text-rose-300'}`}>
-          {changePct >= 0 ? '+' : ''}
+    <div className="min-w-[220px] shrink-0 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.08]">
+      <div className="flex items-center justify-between gap-2">
+        <div className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/55">{symbol}</div>
+        <span
+          className={`rounded-full px-2 py-0.5 text-[11px] font-semibold tabular-nums ${
+            positive ? 'bg-emerald-400/12 text-emerald-300' : 'bg-rose-400/12 text-rose-300'
+          }`}
+        >
+          {positive ? '+' : ''}
           {changePct.toFixed(2)}%
-        </div>
+        </span>
+      </div>
+      <div className="mt-3 font-display text-xl font-semibold tracking-[-0.02em] text-white/95 tabular-nums">
+        {formatTickerPrice(symbol, price)}
       </div>
     </div>
   )
@@ -44,22 +51,25 @@ export function GoldTicker() {
   const doubled = quotes.length ? [...quotes, ...quotes] : []
 
   return (
-    <div className="overflow-hidden rounded-3xl aurum-glass ring-1 ring-white/10">
-      <div className="flex flex-wrap items-center gap-2 border-b border-white/8 px-5 py-4 sm:gap-3">
-        <div className="h-2 w-2 shrink-0 rounded-full bg-gold" />
-        <div className="text-sm font-semibold text-white/85">Live Gold Snapshot</div>
+    <div className="flex flex-col justify-between overflow-hidden rounded-3xl aurum-glass">
+      <div className="flex flex-wrap items-center gap-2.5 border-b border-white/[0.08] px-6 py-4">
+        <span className="relative flex h-2 w-2 shrink-0">
+          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-gold opacity-75" />
+          <span className="relative inline-flex h-2 w-2 rounded-full bg-gold" />
+        </span>
+        <div className="font-display text-sm font-semibold text-white/90">Live Gold Snapshot</div>
         {q.data?.asOfDate ? (
-          <div className="ml-auto text-xs text-white/55">As of {q.data.asOfDate}</div>
+          <div className="ml-auto text-xs text-white/50 tabular-nums">Updated {q.data.asOfDate}</div>
         ) : null}
       </div>
 
-      <div className="relative py-4">
+      <div className="relative py-5">
         {q.isLoading ? (
-          <div className="flex gap-3 overflow-hidden px-4">
+          <div className="flex gap-3 overflow-hidden px-5">
             {Array.from({ length: 4 }).map((_, i) => (
               <div
                 key={i}
-                className="min-w-[220px] shrink-0 animate-pulse rounded-2xl bg-white/5 p-4 ring-1 ring-white/10"
+                className="min-w-[220px] shrink-0 animate-pulse rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.08]"
               >
                 <div className="h-3 w-20 rounded bg-white/10" />
                 <div className="mt-4 h-6 w-32 rounded bg-white/10" />
@@ -67,8 +77,8 @@ export function GoldTicker() {
             ))}
           </div>
         ) : q.isError || !doubled.length ? (
-          <div className="px-5 py-2 text-sm text-white/60">
-            Live prices are temporarily unavailable. The gold chart below may still load from cache.
+          <div className="px-6 py-3 text-sm text-white/60">
+            Live prices are temporarily unavailable. Market history may still load from cache.
           </div>
         ) : (
           <div className="aurum-gold-marquee-mask">

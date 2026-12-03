@@ -47,7 +47,7 @@ export function AdminAnnouncementsPage() {
     <div>
       <PageHeader title="Announcements" subtitle="Send platform-wide notifications to users." />
       <Card className="ring-1 ring-white/10">
-        <CardHeader className="flex-row items-center justify-between pb-0">
+        <CardHeader className="flex flex-row items-center justify-between pb-0">
           <CardTitle className="text-base">New announcement</CardTitle>
           <Bell className="h-5 w-5 text-gold" />
         </CardHeader>

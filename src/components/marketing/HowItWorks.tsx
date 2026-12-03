@@ -3,39 +3,40 @@ import { FileCheck2, ShieldCheck, TrendingUp } from 'lucide-react'
 
 const steps = [
   {
+    num: '01',
     icon: FileCheck2,
     title: 'Create your account',
-    desc: 'Sign up, verify your email, and complete your profile details to access the investor dashboard.',
+    desc: 'Register, verify your email, and set up your investor profile to enter the Aurum portal.',
   },
   {
+    num: '02',
     icon: ShieldCheck,
-    title: 'Complete KYC & add funds',
-    desc: 'Upload KYC documents and fund via bank transfer, card assistance, or crypto. Payments go through compliance review before they are credited to your account.',
+    title: 'Complete KYC & fund',
+    desc: 'Submit KYC documents and deposit via bank transfer, card assistance, or crypto. Our desk confirms every payment before crediting.',
   },
   {
+    num: '03',
     icon: TrendingUp,
-    title: 'Track your investment',
-    desc: 'Monitor status, plan returns, history, and notifications in a premium dashboard built for clarity and trust.',
+    title: 'Track your allocation',
+    desc: 'Monitor active plans, stated returns, payment receipts, and account notifications from one clean dashboard.',
   },
 ]
 
 export function HowItWorks() {
   return (
-    <section className="py-14">
+    <section className="py-16">
       <div className="aurum-container">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="text-xs font-semibold uppercase tracking-wider text-white/55">How It Works</div>
-            <div className="mt-2 font-display text-2xl font-semibold text-white/90">
-              A compliance-first flow
-            </div>
-            <div className="mt-2 max-w-2xl text-sm text-white/65">
-              Designed for payment confirmation, audit trails, and professional investor reporting.
-            </div>
-          </div>
+        <div className="max-w-2xl">
+          <div className="aurum-eyebrow">How It Works</div>
+          <h2 className="mt-3 font-display text-2xl font-semibold tracking-[-0.02em] text-white/95 sm:text-3xl">
+            Three disciplined steps from onboarding to payout
+          </h2>
+          <p className="mt-3 text-sm leading-relaxed text-white/62">
+            Built around clear compliance checks, verified reconciliation, and institutional investor reporting.
+          </p>
         </div>
 
-        <div className="mt-8 grid gap-4 lg:grid-cols-3">
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
           {steps.map((s, idx) => {
             const Icon = s.icon
             return (
@@ -44,16 +45,21 @@ export function HowItWorks() {
                 initial={{ opacity: 0, y: 14 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.22, delay: idx * 0.04 }}
-                className="rounded-3xl aurum-glass ring-1 ring-white/10"
+                transition={{ duration: 0.24, delay: idx * 0.06 }}
+                className="group relative overflow-hidden rounded-3xl aurum-glass p-6 transition-all duration-200 hover:border-[rgba(215,182,97,0.28)] sm:p-7"
               >
-                <div className="p-6">
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,rgba(215,182,97,0.25),rgba(185,144,44,0.10))] ring-1 ring-[rgba(215,182,97,0.18)]">
-                    <Icon className="h-6 w-6 text-gold" />
+                <div className="flex items-center justify-between gap-4">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[linear-gradient(135deg,rgba(215,182,97,0.22),rgba(180,136,41,0.08))] ring-1 ring-[rgba(215,182,97,0.25)] transition-transform duration-200 group-hover:scale-105">
+                    <Icon className="h-5.5 w-5.5 text-gold" />
                   </div>
-                  <div className="mt-4 text-base font-semibold text-white/90">{s.title}</div>
-                  <div className="mt-2 text-sm leading-relaxed text-white/65">{s.desc}</div>
+                  <span className="font-display text-xs font-semibold tracking-[0.2em] text-white/35">
+                    {s.num}
+                  </span>
                 </div>
+                <div className="mt-5 font-display text-lg font-semibold tracking-[-0.015em] text-white/95">
+                  {s.title}
+                </div>
+                <p className="mt-2.5 text-sm leading-relaxed text-white/62">{s.desc}</p>
               </motion.div>
             )
           })}
@@ -62,4 +68,3 @@ export function HowItWorks() {
     </section>
   )
 }
-

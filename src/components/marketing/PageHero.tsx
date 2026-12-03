@@ -13,21 +13,21 @@ export function PageHero({
     <section className="py-12">
       <div className="aurum-container">
         <motion.div
-          initial={{ opacity: 0, y: 14, filter: 'blur(10px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.24 }}
-          className="rounded-3xl aurum-glass ring-1 ring-white/10"
+          className="overflow-hidden rounded-3xl aurum-glass"
         >
-          <div className="p-8">
-            <div className="text-xs font-semibold uppercase tracking-wider text-white/55">{eyebrow}</div>
-            <div className="mt-2 font-display text-3xl font-semibold tracking-tight text-white/90">
+          <div className="aurum-hairline-gold h-px w-full opacity-60" aria-hidden />
+          <div className="p-7 sm:p-9">
+            <div className="aurum-eyebrow">{eyebrow}</div>
+            <div className="mt-3 font-display text-3xl font-semibold tracking-[-0.025em] text-white/95">
               {title}
             </div>
-            <div className="mt-3 max-w-3xl text-sm leading-relaxed text-white/70">{subtitle}</div>
+            <div className="mt-3 max-w-3xl text-sm leading-relaxed text-white/65">{subtitle}</div>
           </div>
         </motion.div>
       </div>
     </section>
   )
 }
-

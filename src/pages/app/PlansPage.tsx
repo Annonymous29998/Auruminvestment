@@ -132,18 +132,18 @@ export function PlansPage() {
     <div>
       <PageHeader
         title="Investment Plans"
-        subtitle="Choose a tier, create an investment request, then submit your payment details from the dashboard."
+        subtitle="Compare structured gold tiers, create an allocation request, and submit payment proof."
       />
 
       {plansQ.isLoading ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className="h-52 rounded-3xl bg-white/6 ring-1 ring-white/10 animate-pulse" />
-          <div className="h-52 rounded-3xl bg-white/6 ring-1 ring-white/10 animate-pulse" />
-          <div className="h-52 rounded-3xl bg-white/6 ring-1 ring-white/10 animate-pulse" />
-          <div className="h-52 rounded-3xl bg-white/6 ring-1 ring-white/10 animate-pulse" />
+        <div className="grid gap-5 lg:grid-cols-2">
+          <div className="h-60 animate-pulse rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.08]" />
+          <div className="h-60 animate-pulse rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.08]" />
+          <div className="h-60 animate-pulse rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.08]" />
+          <div className="h-60 animate-pulse rounded-3xl bg-white/[0.04] ring-1 ring-white/[0.08]" />
         </div>
       ) : plansQ.isError ? (
-        <div className="rounded-3xl aurum-glass ring-1 ring-white/10 p-8 text-sm text-white/65">
+        <div className="rounded-3xl aurum-glass p-8 text-sm text-white/65">
           <div>Unable to load investment plans. {getErrorMessage(plansQ.error)}</div>
           <div className="mt-4">
             <Button variant="secondary" onClick={() => plansQ.refetch()}>
@@ -152,61 +152,86 @@ export function PlansPage() {
           </div>
         </div>
       ) : plansQ.data?.length ? (
-        <div className="grid gap-4 lg:grid-cols-2">
-          {plansQ.data.map((p) => (
-            <Card key={p.id} className="ring-1 ring-white/10">
-              <CardHeader className="pb-0">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="min-w-0">
-                    <CardTitle className="text-base">{p.name}</CardTitle>
-                    <div className="mt-1 text-sm text-white/65">{p.summary}</div>
+        <div className="grid gap-5 lg:grid-cols-2">
+          {plansQ.data.map((p, index) => {
+            const featured = index === 1 || (plansQ.data.length === 1 && index === 0)
+            return (
+              <Card
+                key={p.id}
+                className={
+                  featured
+                    ? 'aurum-card-gold overflow-hidden'
+                    : 'overflow-hidden hover:border-[rgba(215,182,97,0.24)]'
+                }
+              >
+                <CardHeader className="pb-0">
+                  <div className="flex items-start justify-between gap-4">
+                    <div className="min-w-0">
+                      {featured ? <div className="aurum-eyebrow mb-1.5">Popular Tier</div> : null}
+                      <CardTitle className="text-lg">{p.name}</CardTitle>
+                      <div className="mt-1 text-sm leading-relaxed text-white/62">{p.summary}</div>
+                    </div>
+                    <Badge tone="neutral" className="shrink-0">
+                      {p.durationDays} days
+                    </Badge>
                   </div>
-                  <Badge tone="neutral">{p.durationDays} days</Badge>
-                </div>
-              </CardHeader>
-              <CardContent className="pt-5">
-                <div className="grid gap-3 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                    <div className="text-xs text-white/55">Minimum</div>
-                    <div className="mt-1 text-sm font-semibold text-white/85">
-                      {formatUsd(p.minInvestmentUsd)}
+                </CardHeader>
+                <CardContent className="pt-5">
+                  <div className="grid gap-3 sm:grid-cols-3">
+                    <div className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.08]">
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/48">Minimum</div>
+                      <div className="mt-1.5 font-display text-base font-semibold text-white/95 tabular-nums">
+                        {formatUsd(p.minInvestmentUsd)}
+                      </div>
+                    </div>
+                    <div className="rounded-2xl bg-[rgba(215,182,97,0.08)] p-4 ring-1 ring-[rgba(215,182,97,0.2)]">
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gold/80">Stated ROI</div>
+                      <div className="mt-1.5 font-display text-base font-semibold text-gold tabular-nums">
+                        {p.estimatedRoiPercent}%
+                      </div>
+                    </div>
+                    <div className="rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.08]">
+                      <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/48">
+                        Min. Payout
+                      </div>
+                      <div className="mt-1.5 font-display text-base font-semibold text-white/95 tabular-nums">
+                        {formatUsd(
+                          estimateProjectedReturn({
+                            principalUsd: p.minInvestmentUsd,
+                            roiPercent: p.estimatedRoiPercent,
+                          }),
+                        )}
+                      </div>
                     </div>
                   </div>
-                  <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                    <div className="text-xs text-white/55">Stated ROI</div>
-                    <div className="mt-1 text-sm font-semibold text-white/85">{p.estimatedRoiPercent}%</div>
-                  </div>
-                  <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                    <div className="text-xs text-white/55">Plan payout</div>
-                    <div className="mt-1 text-sm font-semibold text-white/85">
-                      {formatUsd(estimateProjectedReturn({ principalUsd: p.minInvestmentUsd, roiPercent: p.estimatedRoiPercent }))}
-                    </div>
-                  </div>
-                </div>
 
-                <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                  {p.highlights.slice(0, 4).map((h) => (
-                    <div key={h} className="flex items-center gap-2 rounded-2xl bg-white/4 px-3 py-2 text-sm text-white/70 ring-1 ring-white/10">
-                      <ShieldCheck className="h-4 w-4 text-gold" />
-                      <span className="truncate">{h}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="text-xs text-white/55">
-                    Returns are guaranteed under each plan’s published terms. KYC verification required before withdrawals.
+                  <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                    {p.highlights.slice(0, 4).map((h) => (
+                      <div
+                        key={h}
+                        className="flex items-center gap-2 rounded-xl bg-white/[0.03] px-3 py-2 text-xs font-medium text-white/75 ring-1 ring-white/[0.07]"
+                      >
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-gold" />
+                        <span className="truncate">{h}</span>
+                      </div>
+                    ))}
                   </div>
-                  <Button variant="primary" onClick={() => openInvest(p)}>
-                    Invest <ArrowRight className="h-4 w-4" />
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
+
+                  <div className="mt-6 flex flex-col gap-3 border-t border-white/[0.08] pt-5 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="text-xs leading-relaxed text-white/50">
+                      Guaranteed per published plan terms. KYC required before withdrawals.
+                    </div>
+                    <Button variant="primary" onClick={() => openInvest(p)} className="shrink-0">
+                      Invest <ArrowRight className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )
+          })}
         </div>
       ) : (
-        <div className="rounded-3xl aurum-glass ring-1 ring-white/10 p-8 text-sm text-white/65">
+        <div className="rounded-3xl aurum-glass p-8 text-sm text-white/65">
           No investment plans configured yet.
         </div>
       )}
@@ -227,16 +252,19 @@ export function PlansPage() {
                   value={String(amountUsd || '')}
                   onChange={(e) => setAmountUsd(Number(e.target.value))}
                 />
-                <div className="text-xs text-white/55">
+                <div className="text-xs text-white/50 tabular-nums">
                   Minimum: {formatUsd(selectedPlan.minInvestmentUsd)}
                 </div>
               </div>
-              <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-                <div className="text-xs text-white/55">Return at maturity</div>
-                <div className="mt-2 text-lg font-semibold text-white/90">{formatUsd(projected)}</div>
-                <div className="mt-1 text-xs text-white/55">
-                  Based on your plan’s stated ROI of {selectedPlan.estimatedRoiPercent}% over {selectedPlan.durationDays}{' '}
-                  days (per plan terms).
+              <div className="rounded-2xl bg-[rgba(215,182,97,0.08)] p-4 ring-1 ring-[rgba(215,182,97,0.2)]">
+                <div className="text-[11px] font-semibold uppercase tracking-[0.12em] text-gold/85">
+                  Return at maturity
+                </div>
+                <div className="mt-2 font-display text-xl font-semibold text-white tabular-nums">
+                  {formatUsd(projected)}
+                </div>
+                <div className="mt-1 text-xs leading-relaxed text-white/58">
+                  {selectedPlan.estimatedRoiPercent}% stated ROI over {selectedPlan.durationDays} days.
                 </div>
               </div>
             </div>
@@ -251,8 +279,8 @@ export function PlansPage() {
                 >
                   {createInvM.isPending ? 'Creating request…' : 'Create investment request'}
                 </Button>
-                <div className="text-xs text-white/55">
-                  After request creation, choose a payment method below.
+                <div className="text-xs text-white/50">
+                  After request creation, choose your bank transfer or crypto method below.
                 </div>
               </div>
             ) : (

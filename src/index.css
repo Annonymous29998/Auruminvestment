@@ -1,19 +1,26 @@
 @import 'tailwindcss';
 
 :root {
-  --bg0: #05060a;
-  --bg1: #0a0c12;
-  --panel: rgba(255, 255, 255, 0.06);
-  --panel-strong: rgba(255, 255, 255, 0.1);
-  --border: rgba(255, 255, 255, 0.12);
-  --text: rgba(255, 255, 255, 0.86);
-  --muted: rgba(255, 255, 255, 0.6);
-  --muted2: rgba(255, 255, 255, 0.45);
+  --bg0: #050609;
+  --bg1: #0b0d13;
+  --surface: rgba(15, 18, 26, 0.72);
+  --surface-strong: rgba(18, 21, 31, 0.88);
+  --panel: rgba(16, 19, 27, 0.68);
+  --panel-strong: rgba(20, 24, 34, 0.86);
+  --border: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-gold: rgba(215, 182, 97, 0.28);
+  --text: rgba(255, 255, 255, 0.92);
+  --muted: rgba(255, 255, 255, 0.62);
+  --muted2: rgba(255, 255, 255, 0.44);
+  --gold-light: #f0d78c;
   --gold: #d7b661;
-  --gold2: #b9902c;
+  --gold2: #b48829;
+  --gold-deep: #7f5d17;
   --danger: #ff5c7c;
   --success: #2be7a7;
-  --shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+  --shadow: 0 24px 64px -16px rgba(0, 0, 0, 0.68);
+  --shadow-gold: 0 20px 50px -15px rgba(215, 182, 97, 0.22);
   --font-sans: Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   --font-display: Sora, Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   color-scheme: dark;
@@ -22,6 +29,8 @@
 html,
 body {
   height: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
@@ -29,19 +38,22 @@ body {
   font-family: var(--font-sans);
   color: var(--text);
   background:
-    radial-gradient(900px 540px at 18% 0%, rgba(215, 182, 97, 0.12), transparent 55%),
-    radial-gradient(760px 560px at 55% 18%, rgba(174, 90, 255, 0.18), transparent 58%),
-    radial-gradient(900px 600px at 90% 5%, rgba(255, 255, 255, 0.06), transparent 55%),
-    radial-gradient(1200px 900px at 50% 120%, rgba(185, 144, 44, 0.10), transparent 60%),
-    linear-gradient(180deg, var(--bg0), var(--bg1));
+    radial-gradient(960px 520px at 50% -8%, rgba(215, 182, 97, 0.14), transparent 62%),
+    radial-gradient(720px 480px at 14% 12%, rgba(180, 136, 41, 0.08), transparent 58%),
+    radial-gradient(760px 520px at 88% 8%, rgba(240, 215, 140, 0.06), transparent 56%),
+    radial-gradient(1200px 800px at 50% 115%, rgba(180, 136, 41, 0.09), transparent 60%),
+    linear-gradient(180deg, var(--bg0) 0%, var(--bg1) 100%);
+  background-attachment: fixed;
 }
 
 ::selection {
-  background: rgba(215, 182, 97, 0.25);
+  background: rgba(215, 182, 97, 0.28);
+  color: #fff;
 }
 
 * {
-  scrollbar-color: rgba(215, 182, 97, 0.35) rgba(255, 255, 255, 0.06);
+  scrollbar-color: rgba(215, 182, 97, 0.3) rgba(255, 255, 255, 0.04);
+  scrollbar-width: thin;
 }
 
 @layer base {
@@ -56,6 +68,11 @@ body {
   select {
     font: inherit;
   }
+
+  select option {
+    background-color: #10131b;
+    color: rgba(255, 255, 255, 0.92);
+  }
 }
 
 @layer utilities {
@@ -64,19 +81,65 @@ body {
   }
 
   .aurum-glass {
-    background: var(--panel);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.045) 0%, rgba(255, 255, 255, 0.015) 100%),
+      var(--panel);
     border: 1px solid var(--border);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      var(--shadow);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
   .aurum-glass-strong {
-    background: var(--panel-strong);
-    border: 1px solid rgba(255, 255, 255, 0.14);
-    box-shadow: var(--shadow);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%),
+      var(--panel-strong);
+    border: 1px solid var(--border-strong);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.08),
+      var(--shadow);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+  }
+
+  .aurum-card-gold {
+    background:
+      radial-gradient(420px 200px at 0% 0%, rgba(215, 182, 97, 0.14), transparent 65%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.05) 0%, rgba(255, 255, 255, 0.015) 100%),
+      var(--panel-strong);
+    border: 1px solid var(--border-gold);
+    box-shadow:
+      inset 0 1px 0 rgba(240, 215, 140, 0.2),
+      var(--shadow-gold),
+      var(--shadow);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+  }
+
+  .aurum-grid-bg {
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  .aurum-text-gold-gradient {
+    background: linear-gradient(135deg, #f7e4a6 0%, #d7b661 48%, #b48829 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .aurum-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(215, 182, 97, 0.88);
+  }
+
+  .aurum-hairline-gold {
+    background: linear-gradient(90deg, transparent 0%, rgba(215, 182, 97, 0.65) 50%, transparent 100%);
   }
 
   .aurum-gold {
@@ -108,8 +171,8 @@ body {
   .aurum-gold-marquee-mask {
     overflow: hidden;
     width: 100%;
-    mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
-    -webkit-mask-image: linear-gradient(90deg, transparent, #000 2%, #000 98%, transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent);
   }
 
   .aurum-gold-marquee-track {

@@ -8,8 +8,8 @@ import { useAuth } from '@/features/auth/AuthProvider'
 
 const links = [
   { to: '/#how-it-works', label: 'How It Works', hash: '#how-it-works' },
-  { to: '/#faq', label: 'FAQ', hash: '#faq' },
   { to: '/#about', label: 'About', hash: '#about' },
+  { to: '/#faq', label: 'FAQ', hash: '#faq' },
   { to: '/#contact', label: 'Contact', hash: '#contact' },
 ]
 
@@ -29,14 +29,16 @@ export function MarketingNav() {
   const cta = useMemo(() => {
     if (user?.role === 'admin') return { to: '/admin', label: 'Admin Console' }
     if (user) return { to: '/app', label: 'Dashboard' }
-    return { to: '/auth/login', label: 'Log in' }
+    return { to: '/auth/signup', label: 'Get Started' }
   }, [user])
 
   return (
     <header
       className={[
-        'fixed left-0 top-0 z-50 w-full border-b backdrop-blur-xl transition',
-        scrolled ? 'border-white/10 bg-black/55 shadow-[0_18px_50px_rgba(0,0,0,0.55)]' : 'border-white/8 bg-black/35',
+        'fixed left-0 top-0 z-50 w-full border-b backdrop-blur-2xl transition-all duration-200',
+        scrolled
+          ? 'border-white/[0.09] bg-[#07080D]/85 shadow-[0_20px_50px_rgba(0,0,0,0.65)]'
+          : 'border-white/[0.05] bg-[#07080D]/55',
       ].join(' ')}
     >
       <div className="aurum-container">
@@ -46,41 +48,44 @@ export function MarketingNav() {
           </div>
 
           <nav className="absolute left-1/2 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 md:block">
-            <div className="inline-flex items-center gap-1 rounded-full bg-white/6 p-1 ring-1 ring-white/12">
-              {links.map((l) => (
-                <Link
-                  key={l.to}
-                  to={l.to}
-                  aria-current={location.pathname === '/' && location.hash === l.hash ? 'page' : undefined}
-                  className={[
-                    'inline-flex h-9 items-center justify-center rounded-full px-4 text-sm font-semibold transition',
-                    location.pathname === '/' && location.hash === l.hash
-                      ? 'bg-white/10 text-white ring-1 ring-white/12'
-                      : 'text-white/70 hover:bg-white/8 hover:text-white',
-                  ].join(' ')}
-                >
-                  {l.label}
-                </Link>
-              ))}
+            <div className="inline-flex items-center gap-1 rounded-full bg-white/[0.045] p-1 ring-1 ring-white/[0.09]">
+              {links.map((l) => {
+                const active = location.pathname === '/' && location.hash === l.hash
+                return (
+                  <Link
+                    key={l.to}
+                    to={l.to}
+                    aria-current={active ? 'page' : undefined}
+                    className={[
+                      'inline-flex h-8.5 items-center justify-center rounded-full px-4 text-[13px] font-medium transition-all duration-150',
+                      active
+                        ? 'bg-white/[0.11] text-white ring-1 ring-white/[0.14]'
+                        : 'text-white/68 hover:bg-white/[0.06] hover:text-white',
+                    ].join(' ')}
+                  >
+                    {l.label}
+                  </Link>
+                )
+              })}
             </div>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2.5">
+            {!user ? (
+              <Link to="/auth/login" className="hidden sm:block">
+                <Button variant="ghost" size="sm" className="h-10 px-4 text-white/80 hover:text-white">
+                  Log in
+                </Button>
+              </Link>
+            ) : null}
             <Link to={cta.to} className="hidden sm:block">
-              <Button
-                variant={user ? 'primary' : 'secondary'}
-                className={
-                  user
-                    ? 'shadow-[0_18px_40px_rgba(215,182,97,0.18)]'
-                    : 'bg-transparent ring-1 ring-[rgba(215,182,97,0.45)] text-white/85 hover:bg-[rgba(215,182,97,0.08)]'
-                }
-              >
-                {cta.label} <ArrowRight className="h-4 w-4" />
+              <Button variant="primary" size="sm" className="h-10 rounded-xl px-4">
+                {cta.label} <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
             <button
               type="button"
-              className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-white/6 text-white/80 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white md:hidden"
+              className="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-white/[0.06] text-white/85 ring-1 ring-white/[0.1] transition hover:bg-white/[0.12] hover:text-white md:hidden"
               aria-label="Open menu"
               onClick={() => setOpen(true)}
             >
@@ -93,50 +98,60 @@ export function MarketingNav() {
       <AnimatePresence>
         {open ? (
           <motion.div
-            className="fixed inset-0 z-60 bg-black/90 md:hidden"
+            className="fixed inset-0 z-60 bg-black/80 backdrop-blur-md md:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
+            onClick={() => setOpen(false)}
           >
             <motion.div
-              initial={{ x: 24, opacity: 0, filter: 'blur(10px)' }}
-              animate={{ x: 0, opacity: 1, filter: 'blur(0px)' }}
-              exit={{ x: 24, opacity: 0, filter: 'blur(10px)' }}
-              transition={{ duration: 0.22 }}
-              className="absolute right-3 top-3 w-[min(380px,calc(100vw-1.5rem))] rounded-3xl bg-black/85 backdrop-blur-2xl ring-1 ring-white/10"
+              initial={{ x: 24, opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: 24, opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+              onClick={(e) => e.stopPropagation()}
+              className="absolute right-3 top-3 w-[min(360px,calc(100vw-1.5rem))] overflow-hidden rounded-3xl bg-[#0B0D14]/96 shadow-[0_24px_80px_rgba(0,0,0,0.85)] ring-1 ring-white/[0.12]"
             >
-              <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-                <div className="text-sm font-semibold text-white/85">Menu</div>
+              <div className="aurum-hairline-gold h-px w-full opacity-75" aria-hidden />
+              <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-4">
+                <div className="font-display text-sm font-semibold text-white/90">Navigation</div>
                 <button
                   type="button"
                   onClick={() => setOpen(false)}
-                  className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/6 text-white/80 ring-1 ring-white/10"
+                  className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-white/[0.06] text-white/80 ring-1 ring-white/[0.1]"
                   aria-label="Close menu"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
               <div className="px-5 py-5">
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   {links.map((l) => (
                     <Link
                       key={l.to}
                       to={l.to}
                       onClick={() => setOpen(false)}
-                      className="flex h-12 items-center justify-between rounded-2xl bg-white/5 px-4 text-sm font-semibold text-white/80 ring-1 ring-white/10 transition hover:bg-white/10 hover:text-white"
+                      className="flex h-12 items-center justify-between rounded-2xl bg-white/[0.04] px-4 text-sm font-medium text-white/85 ring-1 ring-white/[0.08] transition hover:bg-white/[0.08] hover:text-white"
                     >
                       {l.label}
-                      <ArrowRight className="h-4 w-4 text-white/55" />
+                      <ArrowRight className="h-4 w-4 text-gold/75" />
                     </Link>
                   ))}
                 </div>
-                <div className="mt-4 grid grid-cols-1 gap-2">
+                <div className="mt-5 grid grid-cols-1 gap-2.5">
                   <Link to={cta.to} onClick={() => setOpen(false)}>
                     <Button variant="primary" className="w-full">
                       {cta.label}
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
+                  {!user ? (
+                    <Link to="/auth/login" onClick={() => setOpen(false)}>
+                      <Button variant="secondary" className="w-full">
+                        Log in
+                      </Button>
+                    </Link>
+                  ) : null}
                 </div>
               </div>
             </motion.div>

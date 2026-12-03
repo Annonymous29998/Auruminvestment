@@ -27,6 +27,7 @@ import { NotificationsPage } from '@/pages/app/NotificationsPage'
 import { ProfilePage } from '@/pages/app/ProfilePage'
 import { KycPage } from '@/pages/app/KycPage'
 import { PaymentProofsPage } from '@/pages/app/PaymentProofsPage'
+import { AdminLoginPage } from '@/pages/admin/AdminLoginPage'
 import { AdminOverviewPage } from '@/pages/admin/AdminOverviewPage'
 import { AdminUsersPage } from '@/pages/admin/AdminUsersPage'
 import { AdminApprovalsPage } from '@/pages/admin/AdminApprovalsPage'
@@ -65,9 +66,7 @@ export function AppRouter() {
         <Route path="verify-email" element={<VerifyEmailPage />} />
       </Route>
 
-      <Route path="/admin/login" element={<AuthLayout />}>
-        <Route index element={<LoginPage />} />
-      </Route>
+      <Route path="/admin/login" element={<AdminLoginPage />} />
 
       <Route
         path="/app"

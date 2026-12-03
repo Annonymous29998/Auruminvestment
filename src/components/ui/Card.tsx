@@ -2,7 +2,7 @@ import type { HTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
 export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('aurum-glass rounded-3xl', className)} {...props} />
+  return <div className={cn('aurum-glass rounded-3xl transition-colors duration-200', className)} {...props} />
 }
 
 export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
@@ -12,14 +12,14 @@ export function CardHeader({ className, ...props }: HTMLAttributes<HTMLDivElemen
 export function CardTitle({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn('font-display font-semibold tracking-tight text-white/90', className)}
+      className={cn('font-display font-semibold tracking-[-0.015em] text-white/92', className)}
       {...props}
     />
   )
 }
 
 export function CardDescription({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('mt-1 text-sm text-white/65', className)} {...props} />
+  return <div className={cn('mt-1 text-sm leading-relaxed text-white/60', className)} {...props} />
 }
 
 export function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement>) {

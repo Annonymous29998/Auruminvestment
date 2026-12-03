@@ -73,7 +73,7 @@ export function KycPage() {
       />
 
       <Card className="ring-1 ring-white/10">
-        <CardHeader className="flex-row items-center justify-between pb-0">
+        <CardHeader className="flex flex-row items-center justify-between pb-0">
           <CardTitle className="text-base">Upload document</CardTitle>
           <FileCheck2 className="h-5 w-5 text-gold" />
         </CardHeader>
@@ -108,8 +108,7 @@ export function KycPage() {
               </div>
               {!isSupabaseConfigured ? (
                 <div className="text-xs text-white/55">
-                  Document upload is unavailable until the app is fully connected. Ask your administrator to finish
-                  setup, then refresh.
+                  Document upload is temporarily unavailable. Please try again shortly or contact support.
                 </div>
               ) : null}
             </div>

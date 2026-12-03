@@ -13,13 +13,13 @@ export function PageHeader({
   className?: string
 }) {
   return (
-    <div className={cn('mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', className)}>
+    <div className={cn('mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between', className)}>
       <div className="min-w-0 flex-1">
-        <div className="font-display text-2xl font-semibold tracking-tight text-white/90">
+        <h1 className="font-display text-2xl font-semibold tracking-[-0.025em] text-white/95 sm:text-[26px]">
           {title}
-        </div>
+        </h1>
         {subtitle ? (
-          <div className="mt-1 max-w-full text-pretty text-sm leading-relaxed text-white/65">{subtitle}</div>
+          <p className="mt-1.5 max-w-2xl text-pretty text-sm leading-relaxed text-white/60">{subtitle}</p>
         ) : null}
       </div>
       {right ? (
