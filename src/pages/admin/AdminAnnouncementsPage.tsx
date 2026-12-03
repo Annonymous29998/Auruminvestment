@@ -1,28 +1,44 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Bell } from 'lucide-react'
-import { useMutation } from '@tanstack/react-query'
+import { Bell, Send } from 'lucide-react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { PageHeader } from '@/components/dashboard/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Label } from '@/components/ui/Label'
-import { adminSendAnnouncement } from '@/lib/api'
+import { adminListAnnouncements, adminSendAnnouncement } from '@/lib/api'
 import { isSupabaseConfigured } from '@/lib/env'
 import { uiCopy } from '@/lib/uiCopy'
 import { useToastStore } from '@/stores/toastStore'
 
 export function AdminAnnouncementsPage() {
   const toast = useToastStore((s) => s.push)
+  const qc = useQueryClient()
   const [title, setTitle] = useState('')
   const [message, setMessage] = useState('')
 
+  const recentQ = useQuery({
+    queryKey: ['admin', 'announcements'],
+    queryFn: adminListAnnouncements,
+    enabled: isSupabaseConfigured,
+    retry: 0,
+  })
+
   const m = useMutation({
     mutationFn: () => adminSendAnnouncement({ title, message }),
-    onSuccess: () => {
-      toast({ tone: 'success', title: 'Announcement sent' })
+    onSuccess: async ({ recipientCount }) => {
+      toast({
+        tone: 'success',
+        title: 'Announcement sent',
+        message:
+          recipientCount > 0
+            ? `Delivered as an unread notification to ${recipientCount} investor account${recipientCount === 1 ? '' : 's'}.`
+            : 'Saved to announcements.',
+      })
       setTitle('')
       setMessage('')
+      await qc.invalidateQueries({ queryKey: ['admin', 'announcements'] })
     },
     onError: (err) => {
       const msg = err instanceof Error ? err.message : 'Unable to send'
@@ -44,9 +60,12 @@ export function AdminAnnouncementsPage() {
   }
 
   return (
-    <div>
-      <PageHeader title="Announcements" subtitle="Send platform-wide notifications to users." />
-      <Card className="ring-1 ring-white/10">
+    <div className="space-y-6">
+      <PageHeader
+        title="Announcements"
+        subtitle="Broadcast platform-wide notifications to all investor accounts in real time."
+      />
+      <Card>
         <CardHeader className="flex flex-row items-center justify-between pb-0">
           <CardTitle className="text-base">New announcement</CardTitle>
           <Bell className="h-5 w-5 text-gold" />
@@ -55,7 +74,11 @@ export function AdminAnnouncementsPage() {
           <form onSubmit={submit} className="space-y-4">
             <div className="space-y-2">
               <Label>Title</Label>
-              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="e.g., Maintenance update" />
+              <Input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g., Scheduled maintenance update"
+              />
             </div>
             <div className="space-y-2">
               <Label>Message</Label>
@@ -67,15 +90,43 @@ export function AdminAnnouncementsPage() {
               />
             </div>
             <Button type="submit" variant="primary" className="w-full" disabled={m.isPending}>
-              {m.isPending ? 'Sending…' : 'Send announcement'}
+              <Send className="h-4 w-4" />
+              {m.isPending ? 'Broadcasting…' : 'Send announcement to all users'}
             </Button>
             <div className="text-xs text-white/55">
-              Keep messaging aligned with published plan terms and disclosures. Avoid promises beyond what plans state.
+              All investor accounts immediately receive this broadcast in their Notifications inbox with an unread
+              badge on the bell icon.
             </div>
           </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader className="flex flex-row items-center justify-between pb-0">
+          <CardTitle className="text-base">Recent broadcasts</CardTitle>
+          <span className="text-xs text-white/45">{recentQ.data?.length ?? 0} sent</span>
+        </CardHeader>
+        <CardContent className="pt-5">
+          {recentQ.data?.length ? (
+            <div className="space-y-3">
+              {recentQ.data.map((item) => (
+                <div
+                  key={item.id}
+                  className="rounded-2xl border border-white/[0.07] bg-white/[0.025] p-4"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="text-sm font-semibold text-white/92">{item.title}</div>
+                    <div className="text-xs text-white/45">{new Date(item.createdAt).toLocaleString()}</div>
+                  </div>
+                  <p className="mt-1.5 text-sm leading-relaxed text-white/68">{item.message}</p>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="text-sm text-white/50">No announcements sent yet.</div>
+          )}
         </CardContent>
       </Card>
     </div>
   )
 }
-

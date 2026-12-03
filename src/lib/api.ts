@@ -299,6 +299,30 @@ export async function getTransactions(userId: string): Promise<Transaction[]> {
   }))
 }
 
+const LOCAL_READ_NOTIFICATIONS_KEY = 'aurum-read-notification-ids'
+
+export function getLocallyReadNotificationIds(): Set<string> {
+  if (typeof window === 'undefined') return new Set()
+  try {
+    const raw = window.localStorage.getItem(LOCAL_READ_NOTIFICATIONS_KEY)
+    const parsed = raw ? (JSON.parse(raw) as unknown) : []
+    return new Set(Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === 'string') : [])
+  } catch {
+    return new Set()
+  }
+}
+
+function addLocallyReadNotificationIds(ids: string[]) {
+  if (typeof window === 'undefined' || !ids.length) return
+  try {
+    const current = getLocallyReadNotificationIds()
+    for (const id of ids) current.add(id)
+    window.localStorage.setItem(LOCAL_READ_NOTIFICATIONS_KEY, JSON.stringify(Array.from(current).slice(-300)))
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export async function getNotifications(userId: string): Promise<NotificationItem[]> {
   const supabase = assertSupabase()
   const { data, error } = await supabase
@@ -307,6 +331,7 @@ export async function getNotifications(userId: string): Promise<NotificationItem
     .eq('user_id', userId)
     .order('created_at', { ascending: false })
   if (error) throw error
+  const localRead = getLocallyReadNotificationIds()
   return (data ?? []).map((n) => ({
     id: n.id,
     userId: n.user_id,
@@ -314,8 +339,24 @@ export async function getNotifications(userId: string): Promise<NotificationItem
     message: n.message,
     tone: n.tone,
     createdAt: n.created_at,
-    read: n.read,
+    read: Boolean(n.read) || localRead.has(n.id),
   }))
+}
+
+export async function markNotificationRead(args: { userId: string; notificationId: string }): Promise<void> {
+  addLocallyReadNotificationIds([args.notificationId])
+  const supabase = assertSupabase()
+  await supabase
+    .from('notifications')
+    .update({ read: true })
+    .eq('id', args.notificationId)
+    .eq('user_id', args.userId)
+}
+
+export async function markAllNotificationsRead(args: { userId: string; notificationIds: string[] }): Promise<void> {
+  addLocallyReadNotificationIds(args.notificationIds)
+  const supabase = assertSupabase()
+  await supabase.from('notifications').update({ read: true }).eq('user_id', args.userId).eq('read', false)
 }
 
 export async function getPaymentProofs(userId: string): Promise<PaymentProof[]> {
@@ -913,10 +954,60 @@ export async function adminSetInvestmentPlanActive(args: { planId: string; activ
   if (error) throw error
 }
 
-export async function adminSendAnnouncement(args: { title: string; message: string }): Promise<void> {
+export interface AnnouncementRecord {
+  id: string
+  title: string
+  message: string
+  createdAt: string
+}
+
+export async function adminListAnnouncements(): Promise<AnnouncementRecord[]> {
   const supabase = assertSupabase()
-  const { error } = await supabase.from('announcements').insert({ title: args.title, message: args.message })
+  const { data, error } = await supabase
+    .from('announcements')
+    .select('id,title,message,created_at')
+    .order('created_at', { ascending: false })
+    .limit(20)
   if (error) throw error
+  return (data ?? []).map((a) => ({
+    id: a.id,
+    title: a.title,
+    message: a.message,
+    createdAt: a.created_at,
+  }))
+}
+
+export async function adminSendAnnouncement(args: {
+  title: string
+  message: string
+}): Promise<{ recipientCount: number }> {
+  const supabase = assertSupabase()
+  const title = args.title.trim()
+  const message = args.message.trim()
+
+  const { error: announcementError } = await supabase.from('announcements').insert({ title, message })
+  if (announcementError) throw announcementError
+
+  const { data: recipients, error: usersError } = await supabase
+    .from('users')
+    .select('id')
+    .neq('role', 'admin')
+  if (usersError) throw usersError
+
+  const rows = (recipients ?? []).map((u) => ({
+    user_id: u.id,
+    title,
+    message,
+    tone: 'info' as const,
+    read: false,
+  }))
+
+  if (rows.length > 0) {
+    const { error: notifyError } = await supabase.from('notifications').insert(rows)
+    if (notifyError) throw notifyError
+  }
+
+  return { recipientCount: rows.length }
 }
 
 export async function updateUserProfile(args: { userId: string; fullName: string }): Promise<void> {

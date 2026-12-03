@@ -26,11 +26,11 @@ export function MarketingNav() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const isInvestor = Boolean(user && user.role !== 'admin')
   const cta = useMemo(() => {
-    if (user?.role === 'admin') return { to: '/admin', label: 'Admin Console' }
-    if (user) return { to: '/app', label: 'Dashboard' }
+    if (isInvestor) return { to: '/app', label: 'Dashboard' }
     return { to: '/auth/signup', label: 'Get Started' }
-  }, [user])
+  }, [isInvestor])
 
   return (
     <header
@@ -71,7 +71,7 @@ export function MarketingNav() {
           </nav>
 
           <div className="flex items-center gap-2.5">
-            {!user ? (
+            {!isInvestor ? (
               <Link to="/auth/login" className="hidden sm:block">
                 <Button variant="ghost" size="sm" className="h-10 px-4 text-white/80 hover:text-white">
                   Log in
@@ -145,7 +145,7 @@ export function MarketingNav() {
                       <ArrowRight className="h-4 w-4" />
                     </Button>
                   </Link>
-                  {!user ? (
+                  {!isInvestor ? (
                     <Link to="/auth/login" onClick={() => setOpen(false)}>
                       <Button variant="secondary" className="w-full">
                         Log in

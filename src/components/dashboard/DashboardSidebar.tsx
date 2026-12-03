@@ -17,8 +17,10 @@ import {
   Wallet,
 } from 'lucide-react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { Badge } from '@/components/ui/Badge'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { getNotifications } from '@/lib/api'
 import { useUiStore } from '@/stores/uiStore'
 import { cn } from '@/lib/utils'
 import { useToastStore } from '@/stores/toastStore'
@@ -75,6 +77,15 @@ export function DashboardSidebar({ mode }: { mode: Mode }) {
   const toggleSidebarCollapsed = useUiStore((s) => s.toggleSidebarCollapsed)
 
   const links = mode === 'admin' ? adminLinks : appLinks
+  const userId = user?.id ?? ''
+  const notificationsQ = useQuery({
+    queryKey: ['notifications', userId],
+    queryFn: () => getNotifications(userId),
+    enabled: mode === 'app' && Boolean(userId),
+    staleTime: 15_000,
+    retry: 0,
+  })
+  const unreadCount = mode === 'app' ? (notificationsQ.data ?? []).filter((n) => !n.read).length : 0
   const displayName = user?.fullName ?? user?.email ?? ''
   const initials = getInitials(displayName)
 
@@ -204,7 +215,19 @@ export function DashboardSidebar({ mode }: { mode: Mode }) {
                           isActive ? 'text-gold' : 'text-white/55 group-hover:text-white/90',
                         )}
                       />
-                      <span className={cn(collapsed && 'sr-only')}>{l.label}</span>
+                      <span className={cn(collapsed ? 'sr-only' : 'flex-1 truncate')}>{l.label}</span>
+                      {l.to === '/app/notifications' && unreadCount > 0 ? (
+                        collapsed ? (
+                          <span
+                            className="absolute top-2 right-2 h-2 w-2 rounded-full bg-gold shadow-[0_0_8px_rgba(215,182,97,0.8)]"
+                            aria-hidden
+                          />
+                        ) : (
+                          <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[rgba(215,182,97,0.2)] px-1.5 text-[10px] font-bold text-gold ring-1 ring-[rgba(215,182,97,0.35)]">
+                            {unreadCount > 99 ? '99+' : unreadCount}
+                          </span>
+                        )
+                      ) : null}
                     </>
                   )}
                 </NavLink>

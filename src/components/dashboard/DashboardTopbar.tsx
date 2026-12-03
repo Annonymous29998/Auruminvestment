@@ -1,7 +1,9 @@
 import { Bell, Menu } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { getNotifications } from '@/lib/api'
 import { useUiStore } from '@/stores/uiStore'
 
 function getInitials(name: string) {
@@ -16,6 +18,16 @@ export function DashboardTopbar({ admin }: { admin?: boolean }) {
   const { user } = useAuth()
   const toggleSidebar = useUiStore((s) => s.toggleSidebar)
   const [scrolled, setScrolled] = useState(false)
+
+  const userId = user?.id ?? ''
+  const notificationsQ = useQuery({
+    queryKey: ['notifications', userId],
+    queryFn: () => getNotifications(userId),
+    enabled: !admin && Boolean(userId),
+    staleTime: 15_000,
+    retry: 0,
+  })
+  const unreadCount = admin ? 0 : (notificationsQ.data ?? []).filter((n) => !n.read).length
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8)
@@ -61,9 +73,14 @@ export function DashboardTopbar({ admin }: { admin?: boolean }) {
               <button
                 type="button"
                 className="relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl bg-white/[0.05] text-white/75 ring-1 ring-white/[0.09] transition hover:bg-white/[0.1] hover:text-white"
-                aria-label="Notifications"
+                aria-label={unreadCount > 0 ? `Notifications (${unreadCount} unread)` : 'Notifications'}
               >
                 <Bell className="h-4.5 w-4.5" />
+                {unreadCount > 0 ? (
+                  <span className="absolute -top-1 -right-1 flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[linear-gradient(135deg,var(--gold-light),var(--gold))] px-1 text-[10px] font-bold leading-none text-[#090A0E] shadow-[0_0_12px_rgba(215,182,97,0.65)] ring-2 ring-[#07080D]">
+                    {unreadCount > 99 ? '99+' : unreadCount}
+                  </span>
+                ) : null}
               </button>
             </Link>
             <Link
